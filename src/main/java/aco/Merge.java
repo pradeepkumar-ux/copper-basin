@@ -87,7 +87,7 @@ final class Merge {
             for(JsonNode n:group){
                 keys.add(n.required("member_key").asText());
                 var prefs=n.path("contact_prefs");
-                blocked |= !Boolean.FALSE.equals(prefs.path("do_not_contact").booleanValue()) || !prefs.path("do_not_contact").isBoolean();
+                blocked |= !prefs.path("do_not_contact").isBoolean() || prefs.path("do_not_contact").booleanValue();
                 dead |= "deceased".equals(n.path("enrollment_status").asText());
                 phone &= prefs.path("phone").asBoolean(false);
                 sms &= prefs.path("sms").asBoolean(false);

@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copper Basin | Ingestion</title>
+<style>
+body{background:#f0f5f5;color:#122f39;font:16px system-ui;margin:auto;padding:7vw;max-width:900px}
+header{font-weight:700;letter-spacing:2px;color:#12665d}h1{font:normal clamp(36px,6vw,66px) Georgia;margin-bottom:16px}
+form{display:flex;gap:10px;flex-wrap:wrap;margin:32px 0}
+input,button,article,aside{border:1px solid #c7d7da;padding:16px;border-radius:10px;font:inherit;background:white}
+button{background:#115952;color:white;cursor:pointer}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:22px 0}
+b{display:block;font-size:34px;margin-top:10px}aside{background:#fff2d6;color:#663700}small{line-height:2}
+</style>
+<header>COPPER BASIN &nbsp; / &nbsp; DATA OPERATIONS</header>
+<h1>Ingestion status</h1>
+<p>Member and claims reconciliation · Synthetic export</p>
+<form><input aria-label="API key" type="password" placeholder="Tenant API key" required autocomplete="off"><button>Load status</button></form>
+<aside role="status">Sign in to see the latest run.</aside><section></section><small></small>
+<script>
+const el=s=>document.querySelector(s);
+el('form').onsubmit=async e=>{
+ e.preventDefault();el('section').replaceChildren();el('small').textContent='';
+ try{
+ const r=await fetch('/api/status',{headers:{Authorization:'Bearer '+el('input').value}});
+ if(!r.ok)throw Error();
+ const d=await r.json();
+ if(!d.snapshot){el('aside').textContent='No completed runs.';return}
+ el('aside').textContent=(d.stale?'Outreach paused · Read only':'Current')+' · Snapshot '+d.snapshot+' · '+d.age_days+' days old';
+ for(const [k,label] of Object.entries({raw_count:'Source rows',golden_count:'Golden records',claim_count:'Claims',closed_count:'Gaps closed',candidate_count:'Candidates'})){
+ const a=document.createElement('article'),b=document.createElement('b');b.textContent=d[k];a.append(label,b);el('section').append(a)}
+ el('small').textContent='Last successful run · '+new Date(d.completed).toLocaleString()+(d.failed?' · Last refresh failed':'')
+ }catch{el('aside').textContent='Unable to load status. Check the key and service availability.'}
+}
+</script></html>
