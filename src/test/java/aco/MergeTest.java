@@ -55,4 +55,20 @@ class MergeTest {
         a.put("last_contact_at","2026-10-10T00:00:00Z");
         assertTrue(Merge.PRIORITY.compare(b,a)<0);
     }
+    @Test void claimAgainstLosingAlias(){
+        var before=Merge.build(files);
+        var pair=before.people().stream().filter(n->n.path("source_keys").size()==2 &&
+            n.path("last_name").asText().equals("Zamora")).findFirst().orElseThrow();
+        String alias=pair.get("source_keys").get(0).asText();
+        if(pair.get("member_key").asText().equals(alias)) alias=pair.get("source_keys").get(1).asText();
+        var claims=(ArrayNode)files.get(3).get("data");
+        var claim=claims.get(4).deepCopy();
+        ((ObjectNode)claim).put("member_key",alias);
+        claims.add(claim);
+        var after=Merge.build(files);
+        assertEquals(5,after.closed());
+        var merged=after.people().stream().filter(n->n.get("id").equals(pair.get("id"))).findFirst().orElseThrow();
+        assertEquals("[\"GSD\"]",merged.get("open_gaps").toString());
+        assertFalse(merged.at("/contact_prefs/sms").asBoolean());
+    }
 }
